@@ -112,13 +112,13 @@ outputs = model.generate(**inputs, max_new_tokens=2048)
 response = tokenizer.decode(outputs[0][inputs.input_ids.shape[1]:], skip_special_tokens=False)
 print(response)
 
-m = re.findall(r"<\|answer_start\|>(.*?)(?:<\|answer_end\|>|\Z)", response, re.DOTALL)
-print("Answer:", m[-1].strip() if m else "")  # -> Canada
+m = re.search(r"<\|answer_start\|>(.*)", response, re.DOTALL)
+print("Answer:", m.group(1).strip() if m else "")  # -> Canada
 ```
 
 For batched, GPU-accelerated inference with vLLM and a helper that parses **all five** response sections, see [`examples/quickstart_vllm.py`](examples/quickstart_vllm.py). The Transformers equivalent with section parsing is in [`examples/quickstart_transformers.py`](examples/quickstart_transformers.py).
 
-When serving via vLLM (≥0.6) or SGLang (≥0.4.7), the same `documents=` kwarg is reachable from an OpenAI client through `chat_template_kwargs`:
+When serving via vLLM (≥0.19.1) or SGLang (≥0.5.11), the same `documents=` kwarg is reachable from an OpenAI client through `chat_template_kwargs`:
 
 ```python
 client.chat.completions.create(
