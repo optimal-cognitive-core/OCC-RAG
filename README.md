@@ -154,13 +154,28 @@ Questions, feedback, or collaboration ideas — reach out at [a.v.galichin@gmail
 If you find our work helpful, feel free to give us a cite.
 
 ```bibtex
-@misc{savkin2026occragoptimalcognitivecore,
-  title         = {OCC-RAG: Optimal Cognitive Core for Faithful Question Answering},
-  author        = {Maksim Savkin and Mikhail Goncharov and Alexander Gambashidze and Alla Chepurova and Dmitrii Tarasov and Nikita Andriianov and Daria Pugacheva and Vasily Konovalov and Andrey Galichin and Ivan Oseledets},
-  year          = {2026},
-  eprint        = {2606.00683},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CL},
-  url           = {https://arxiv.org/abs/2606.00683}
+@inproceedings{savkin-etal-2026-trust,
+    title = "Trust the Context, Not the Weights: Faithful Multi-Hop {QA} via Synthetic Mid-Training",
+    author = "Savkin, Maksim  and
+      Goncharov, Mikhail  and
+      Gambashidze, Alexander  and
+      Chepurova, Alla  and
+      Tarasov, Dmitrii  and
+      Ionov, Timur  and
+      Andriianov, Nikita  and
+      Pugacheva, Daria  and
+      Oseledets, Ivan  and
+      Konovalov, Vasily  and
+      Galichin, Andrey V.",
+    editor = "Agrawal, Sweta  and
+      Abad, Alberto",
+    booktitle = "Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = oct,
+    year = "2026",
+    address = "Budapest, Hungary",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.emnlp-demos.47/",
+    pages = "488--497",
+    ISBN = "979-8-89176-461-3"
 }
 ```
