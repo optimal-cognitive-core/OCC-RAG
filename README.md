@@ -18,6 +18,13 @@
 
 Despite their size, OCC-RAG models match or exceed general-purpose models **2–6× larger** on multi-hop reasoning, faithfulness, and refusal benchmarks, and attain the best faithfulness across all evaluated scales (up to 32B). They are mid-trained from Qwen3 base models on a large synthetic corpus of multi-context, multi-hop QA with citation-anchored reasoning traces.
 
+## News
+
+- **2026-10** — Our paper, “Trust the Context, Not the Weights: Faithful Multi-Hop QA via Synthetic Mid-Training,” was accepted to the EMNLP 2026 System Demonstrations track and is now published in the [conference proceedings](https://aclanthology.org/2026.emnlp-demos.47/).
+- **2026-06-09** — GGUF versions of both OCC-RAG models are now available on Hugging Face for local inference with llama.cpp. [OCC-RAG-0.6B-GGUF](https://huggingface.co/occ-ai/OCC-RAG-0.6B-GGUF) · [OCC-RAG-1.7B-GGUF](https://huggingface.co/occ-ai/OCC-RAG-1.7B-GGUF)
+- **2026-06-05** — ONNX versions of both OCC-RAG models are now available on Hugging Face for in-browser inference with Transformers.js and WebGPU. [OCC-RAG-0.6B-ONNX](https://huggingface.co/occ-ai/OCC-RAG-0.6B-ONNX) · [OCC-RAG-1.7B-ONNX](https://huggingface.co/occ-ai/OCC-RAG-1.7B-ONNX)
+- **2026-06-03** — We release **OCC-RAG-0.6B** and **OCC-RAG-1.7B**, our first models for faithful question answering over documents. Both are now available on [Hugging Face](https://huggingface.co/collections/occ-ai/occ-rag).
+
 ## Key Features
 
 - 🎯 **Faithful by design** — answers only from the supplied context; the strongest ConFiQA faithfulness across all evaluated scales, including 32B models.
