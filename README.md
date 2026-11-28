@@ -18,7 +18,7 @@
 
 **OCC-RAG** is a family of small language models specialized for **faithful, context-grounded question answering**. Given a question and a set of sources, the model produces a structured reasoning trace with explicit source citations, decides whether the context supports an answer, and either answers from the context or abstains.
 
-**OCC-RAG-2B** builds on OCC’s Qwen3.5-2B-Unloop. It returns a JSON object with the answer and the IDs of the passages that support it. Across seven tasks covering multi-hop reasoning, financial QA and faithfulness to context, it averages **65.2**, ahead of Qwen3.5-4B (61.1) and Qwen3.5-9B (61.4), and close to Qwen3.8-27B (66.1).
+**OCC-RAG-2B** builds on OCC’s Qwen3.5-2B-Unloop. It returns a JSON object with the answer and the IDs of the passages that support it. Across benchmarks for multi-hop reasoning, financial QA and faithfulness to context, its average score exceeds those of Qwen3.5-4B and Qwen3.5-9B and is close to that of Qwen3.8-27B.
 
 ## News
 
