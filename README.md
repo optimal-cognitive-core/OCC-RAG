@@ -10,7 +10,7 @@
   🤗 <a href="https://huggingface.co/collections/occ-ai/occ-rag-6a1985edcff89db09aef719c"><b>Hugging Face</b></a> &nbsp;|&nbsp;
   <a href="https://huggingface.co/occ-ai/OCC-RAG-2B"><b>OCC-RAG-2B</b></a> &nbsp;|&nbsp;
   <a href="https://huggingface.co/occ-ai/OCC-RAG-2B-GGUF"><b>GGUF</b></a> &nbsp;|&nbsp;
-  📄 <a href="https://arxiv.org/abs/2606.00683"><b>Technical Report</b></a> &nbsp;|&nbsp;
+  📄 <a href="docs/OCC-RAG-technical-report.pdf"><b>Technical Report</b></a> &nbsp;|&nbsp;
   ☁️ <a href="https://cloud.ru/products/evolution-ml-inference"><b>Cloud</b></a>
 </p>
 
