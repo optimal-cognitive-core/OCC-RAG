@@ -1,0 +1,38 @@
+# Python environments and caches
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Generated retrieval artifacts
+**/data/**/index/
+**/data/**/chunks.json
+**/data/**/proc_json/
+**/data/**/chunks_json/
+**/data/**/report*.json
+
+# Office temporary files
+.~lock.*#
+~$*
+
+# Local and system files
+.DS_Store
+Thumbs.db
+
+
+# Corpora managed through the local browser service
+/indexes/*
+!/indexes/.gitkeep
+
+# Downloaded example corpora and temporary downloads
+/data/
+/.example-data-*/
