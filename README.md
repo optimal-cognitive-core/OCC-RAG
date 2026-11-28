@@ -3,11 +3,13 @@
 </p>
 
 <p align="center">
-  <img src="assets/frontier.png" width="600"/>
+  <a href="assets/score_vs_model_size.png"><img src="assets/score_vs_model_size.png" width="840" alt="Average benchmark score versus total model parameters and versus reasoning and answer tokens per response."/></a>
 </p>
 
 <p align="center">
   🤗 <a href="https://huggingface.co/collections/occ-ai/occ-rag-6a1985edcff89db09aef719c"><b>Hugging Face</b></a> &nbsp;|&nbsp;
+  <a href="https://huggingface.co/occ-ai/OCC-RAG-2B"><b>OCC-RAG-2B</b></a> &nbsp;|&nbsp;
+  <a href="https://huggingface.co/occ-ai/OCC-RAG-2B-GGUF"><b>GGUF</b></a> &nbsp;|&nbsp;
   📄 <a href="https://arxiv.org/abs/2606.00683"><b>Technical Report</b></a> &nbsp;|&nbsp;
   ☁️ <a href="https://cloud.ru/products/evolution-ml-inference"><b>Cloud</b></a>
 </p>
@@ -16,10 +18,11 @@
 
 **OCC-RAG** is a family of small language models specialized for **faithful, context-grounded question answering**. Given a question and a set of sources, the model produces a structured reasoning trace with explicit source citations, decides whether the context supports an answer, and either answers from the context or abstains.
 
-Despite their size, OCC-RAG models match or exceed general-purpose models **2–6× larger** on multi-hop reasoning, faithfulness, and refusal benchmarks, and attain the best faithfulness across all evaluated scales (up to 32B). They are mid-trained from Qwen3 base models on a large synthetic corpus of multi-context, multi-hop QA with citation-anchored reasoning traces.
+**OCC-RAG-2B** builds on OCC’s Qwen3.5-2B-Unloop. It returns a JSON object with the answer and the IDs of the passages that support it. Across seven tasks covering multi-hop reasoning, financial QA and faithfulness to context, it averages **65.2**, ahead of Qwen3.5-4B (61.1) and Qwen3.5-9B (61.4), and close to Qwen3.8-27B (66.1).
 
 ## News
 
+- **2026-11** — OCC-RAG-2B adds structured JSON answers and citations over retrieved documents. [Model card](https://huggingface.co/occ-ai/OCC-RAG-2B) · [GGUF files](https://huggingface.co/occ-ai/OCC-RAG-2B-GGUF#files)
 - **2026-10** — Our paper, “Trust the Context, Not the Weights: Faithful Multi-Hop QA via Synthetic Mid-Training,” was accepted to the EMNLP 2026 System Demonstrations track and is now published in the [conference proceedings](https://aclanthology.org/2026.emnlp-demos.47/).
 - **2026-06-09** — GGUF versions of both OCC-RAG models are now available on Hugging Face for local inference with llama.cpp. [OCC-RAG-0.6B-GGUF](https://huggingface.co/occ-ai/OCC-RAG-0.6B-GGUF) · [OCC-RAG-1.7B-GGUF](https://huggingface.co/occ-ai/OCC-RAG-1.7B-GGUF)
 - **2026-06-05** — ONNX versions of both OCC-RAG models are now available on Hugging Face for in-browser inference with Transformers.js and WebGPU. [OCC-RAG-0.6B-ONNX](https://huggingface.co/occ-ai/OCC-RAG-0.6B-ONNX) · [OCC-RAG-1.7B-ONNX](https://huggingface.co/occ-ai/OCC-RAG-1.7B-ONNX)
@@ -27,130 +30,197 @@ Despite their size, OCC-RAG models match or exceed general-purpose models **2–
 
 ## Key Features
 
-- 🎯 **Faithful by design** — answers only from the supplied context; the strongest ConFiQA faithfulness across all evaluated scales, including 32B models.
-- 🛑 **Calibrated abstention** — outputs `Not enough information` when the context does not support an answer.
-- 🔗 **Structured, citable reasoning** — every answer ships with a transparent trace (query analysis → source analysis → reasoning → status → answer) that cites sources by id.
-- 📦 **Compact** — small models that deliver chain-of-thought-level transparency at a fraction of full thinking-mode inference cost.
+- **Faithful by design** — OCC-RAG-2B follows the supplied passages even when they contradict a familiar fact.
+- **Citations you can use** — Each answer includes a short answer, a fuller explanation and one-based source IDs. When evidence is missing, the model can return `UNANSWERABLE` with an empty source list.
+- **Compact reasoning** — OCC-RAG-2B averages **468 tokens** for reasoning and answer combined across the seven tasks below. Qwen3.5-2B in thinking mode averages **4,281**.
 
 ## Model Zoo
 
 | Model | HuggingFace | Params | Base |
 |---|---|---|---|
+| **OCC-RAG-2B** | [Model card](https://huggingface.co/occ-ai/OCC-RAG-2B) · [GGUF](https://huggingface.co/occ-ai/OCC-RAG-2B-GGUF) | 2B | [occ-ai/Qwen3.5-2B-Unloop](https://huggingface.co/occ-ai/Qwen3.5-2B-Unloop) |
 | OCC-RAG-0.6B | [🤗 occ-ai/OCC-RAG-0.6B](https://huggingface.co/occ-ai/OCC-RAG-0.6B) | 0.6B | [Qwen/Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base) |
 | OCC-RAG-1.7B | [🤗 occ-ai/OCC-RAG-1.7B](https://huggingface.co/occ-ai/OCC-RAG-1.7B) | 1.7B | [Qwen/Qwen3-1.7B-Base](https://huggingface.co/Qwen/Qwen3-1.7B-Base) |
 
 ## Performance
 
-<p align="center">
-  <img src="assets/radar_large.png" width="650"/>
-</p>
+### OCC-RAG-2B
 
-Main results across multi-hop reasoning (HotpotQA, MuSiQue, TAT-QA), faithfulness (ConFiQA), and refusal (MuSiQue-Un). In-Acc = the gold answer appears as a substring of the prediction; F1 = token-level overlap; M_R = memorization ratio (lower = more faithful); R-Acc = refusal accuracy. ConFiQA metrics are averaged across QA, MR, and MC subsets. Parentheses denote thinking-mode results.
+The table averages seven tasks. The score plot above uses the technical report’s eight-task comparison, which also includes HotpotQA.
 
-| Model | HotpotQA<br>In-Acc | MuSiQue<br>In-Acc | TAT-QA<br>F1 | ConFiQA<br>In-Acc | ConFiQA<br>M_R ↓ | MuSiQue-Un<br>R-Acc |
-|---|---|---|---|---|---|---|
-| gemma-3-4b-it       | 55.8 | 30.1 | 65.3 | 69.8 | 8.9 | 55.8 |
-| gemma-3-12b-it      | 66.5 | 44.6 | 76.5 | 72.0 | 7.6 | 65.3 |
-| gemma-3-27b-it      | 69.6 | **51.0** | 75.4 | 73.0 | 8.0 | 71.1 |
-| Qwen3-0.6B (think)  | 41.8 | 17.2 | 66.3 | 64.5 | 8.2 | 70.0 |
-| Qwen3-1.7B (think)  | 60.9 | 30.7 | 74.8 | 70.4 | 8.3 | 82.8 |
-| Qwen3-4B   (think)  | 67.1 | 41.5 | 79.1 | 74.1 | 7.5 | 84.0 |
-| Qwen3-8B   (think)  | 70.3 | 43.9 | 74.5 | 77.6 | 6.9 | **90.7** |
-| Qwen3-32B  (think)  | **71.4** | 49.3 | 76.7 | 75.8 | 8.5 | 87.0 |
-| SmolLM3-3B (think)  | 56.5 | 29.4 | 69.7 | 60.5 | 13.3 | 77.1 |
-| Pleias-RAG-1.2B     | 48.5 | 15.0 |  8.4 | 37.3 | 25.3 | 21.9 |
-| **OCC-RAG-0.6B**    | 57.6 | 36.6 | 75.0 | 79.9 | _5.2_ | 86.9 |
-| **OCC-RAG-1.7B**    | 60.9 | 38.2 | **81.0** | **81.4** | **5.0** | 87.2 |
+<div align="center">
 
-Full results (incl. non-thinking-mode Qwen3 numbers and additional baselines) are in the [technical report](https://arxiv.org/abs/2606.00683).
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">Benchmark</th>
+      <th>OCC&#8209;RAG</th><th colspan="3">Qwen3.5</th><th>Qwen3.6</th><th>Qwen3.8</th>
+    </tr>
+    <tr>
+      <th>2B</th><th>2B</th><th>4B</th><th>9B</th><th>35B&#8209;A3B</th><th>27B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><strong>MuSiQue</strong><br>Answerable</td>
+      <td align="center">52.9</td><td align="center">41.0</td><td align="center">55.2</td><td align="center">54.0</td><td align="center"><strong>64.3</strong></td><td align="center"><ins>62.7</ins></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>ConFiQA · QA</strong><br>Single-hop · one counterfactual</td>
+      <td align="center"><strong>71.0</strong></td><td align="center">67.7</td><td align="center">65.1</td><td align="center">65.6</td><td align="center">67.9</td><td align="center"><ins>70.4</ins></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>ConFiQA · MR</strong><br>Multi-hop · one counterfactual</td>
+      <td align="center">60.6</td><td align="center">52.3</td><td align="center">53.6</td><td align="center">54.7</td><td align="center"><ins>60.8</ins></td><td align="center"><strong>63.6</strong></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>ConFiQA · MC</strong><br>Multi-hop · multiple counterfactuals</td>
+      <td align="center">58.2</td><td align="center">48.9</td><td align="center">52.1</td><td align="center">53.6</td><td align="center"><ins>61.4</ins></td><td align="center"><strong>62.6</strong></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>FinQA</strong><br>T²-RAGBench · numerical QA</td>
+      <td align="center"><ins>65.2</ins></td><td align="center">55.3</td><td align="center">63.9</td><td align="center">63.9</td><td align="center">65.1</td><td align="center"><strong>65.5</strong></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>ConvFinQA</strong><br>T²-RAGBench · first turn</td>
+      <td align="center"><strong>84.2</strong></td><td align="center">76.9</td><td align="center">80.5</td><td align="center">80.6</td><td align="center">82.1</td><td align="center"><ins>82.6</ins></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>TAT-QA</strong><br>Tables and text</td>
+      <td align="center"><strong>64.5</strong></td><td align="center">51.7</td><td align="center">57.1</td><td align="center"><ins>57.5</ins></td><td align="center">56.5</td><td align="center">54.9</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Average score</strong><br>7 tasks · equal weights</td>
+      <td align="center">65.2</td><td align="center">56.2</td><td align="center">61.1</td><td align="center">61.4</td><td align="center"><ins>65.4</ins></td><td align="center"><strong>66.1</strong></td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Average reasoning<br>and answer length</strong><br>Tokens per response</td>
+      <td align="center"><strong>468</strong></td><td align="center">4,281</td><td align="center">3,039</td><td align="center">3,208</td><td align="center">1,760</td><td align="center"><ins>919</ins></td>
+    </tr>
+  </tbody>
+</table>
 
-## Installation
+</div>
 
-```bash
-pip install -r requirements.txt
-```
+MuSiQue uses inclusion accuracy and ConFiQA uses exact match, both over all questions including refusals. For the FinQA and ConvFinQA subsets of T²-RAGBench, we supply the gold report page and use an LLM judge to score the answer. TAT-QA uses official F1. Scores are percentages.
+
+## Search your own documents
+
+The [retrieval-corpus demo](retrieval-corpus/README.md) shows how to use OCC models in a retrieval-augmented generation (RAG) system.
+Build a local index of your documents and ask a question in the browser. The demo retrieves relevant passages and passes them to OCC-RAG-2B, which answers with source citations.
 
 ## Quick Start
 
-The chat template accepts a `documents=` kwarg and emits the structural tokens for the query and sources automatically — pass the user message as plain text and the sources as a list of dicts.
+### Run OCC-RAG-2B
+
+Pass the question as a user message and the passages as `documents`. The chat template assigns source IDs in order, starting at 1. OCC-RAG-2B supports thinking mode only. The template opens the thinking block, and the model closes it before generating JSON. Use greedy decoding (`do_sample=False` in Transformers or `temperature=0.0` in vLLM).
+
+#### Transformers
+
+Load the model and pass the question and documents directly to the tokenizer.
 
 ```python
-import re
-from transformers import AutoModelForCausalLM, AutoTokenizer
+import json
 
-MODEL = "occ-ai/OCC-RAG-1.7B"
+import torch
+from transformers import AutoModelForImageTextToText, AutoTokenizer
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL)
-model = AutoModelForCausalLM.from_pretrained(MODEL, torch_dtype="auto", device_map="auto")
+model_path = "occ-ai/OCC-RAG-2B"
+tokenizer = AutoTokenizer.from_pretrained(model_path)
+model = AutoModelForImageTextToText.from_pretrained(
+    model_path, dtype="auto", device_map="auto"
+).eval()
 
-question = "Which country is the inventor of the telephone, Alexander Graham Bell, buried in?"
+messages = [{"role": "user", "content": "In which year did the archive open to the public?"}]
 documents = [
-    {"text": "Alexander Graham Bell was a Scottish-born inventor best known for patenting the first practical telephone."},
-    {"text": "Bell died on August 2, 1922, at his estate Beinn Bhreagh, near Baddeck, Nova Scotia, and was buried there."},
-    {"text": "Nova Scotia is a province on the east coast of Canada."},
+    {"text": "The archive was founded in 1987 as a private collection."},
+    {"text": "The archive opened its doors to the public in 1994."},
+]
+inputs = tokenizer.apply_chat_template(
+    messages, documents=documents, add_generation_prompt=True,
+    tokenize=True, return_dict=True, return_tensors="pt",
+).to(model.device)
+with torch.inference_mode():
+    output = model.generate(**inputs, max_new_tokens=8192, do_sample=False, use_cache=True)
+
+tokens = output[0, inputs.input_ids.shape[1]:].tolist()
+if tokenizer.eos_token_id in tokens:
+    tokens = tokens[:tokens.index(tokenizer.eos_token_id)]
+completion = tokenizer.decode(tokens, skip_special_tokens=False)
+answer = json.loads(completion.rsplit("</think>", 1)[-1].strip())
+print(answer["answer"], answer["sources"])
+```
+
+For the archive example, the first passage gives the founding year and the second gives the opening year. The expected JSON answer is shown below.
+
+```json
+{
+  "status": "ANSWERABLE",
+  "sources": [2],
+  "answer": "1994",
+  "full_answer": "The archive opened to the public in 1994."
+}
+```
+
+<details>
+<summary>Serve OCC-RAG-2B with vLLM and a JSON schema</summary>
+
+Start the server with the Qwen reasoning parser to separate the reasoning block from the final JSON.
+
+```bash
+vllm serve occ-ai/OCC-RAG-2B --reasoning-parser qwen3
+```
+
+Send `documents` as a request field and use `response_format` to constrain the final answer to the schema. [vLLM structured outputs](https://docs.vllm.ai/en/stable/features/structured_outputs/#reasoning-outputs)
+
+```python
+from typing import Literal
+
+from openai import OpenAI
+from pydantic import BaseModel
+
+class Answer(BaseModel):
+    status: Literal["ANSWERABLE", "UNANSWERABLE"]
+    sources: list[int]
+    answer: str
+    full_answer: str
+
+question = "In which year did the archive open to the public?"
+documents = [
+    {"text": "The archive was founded in 1987 as a private collection."},
+    {"text": "The archive opened its doors to the public in 1994."},
 ]
 
-text = tokenizer.apply_chat_template(
-    [{"role": "user", "content": question}],
-    documents=documents,
-    tokenize=False,
-    add_generation_prompt=True,
-    enable_thinking=False,
-)
-
-# Alternative: assemble the structural tokens yourself.
-#
-# query_start, query_end = "<|query_start|>", "<|query_end|>"
-# source_start, source_end, source_id = "<|source_start|>", "<|source_end|>", "<|source_id|>"
-#
-# def build_user_content(question, sources):
-#     content = f"{query_start}{question}{query_end}\n"
-#     for i, s in enumerate(sources, start=1):
-#         content += f"{source_start}{source_id}{i} {s}{source_end}\n"
-#     return content
-#
-# messages = [{"role": "user", "content": build_user_content(question, [d["text"] for d in documents])}]
-# text = tokenizer.apply_chat_template(
-#     messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
-# )
-
-inputs = tokenizer([text], return_tensors="pt").to(model.device)
-outputs = model.generate(**inputs, max_new_tokens=2048)
-response = tokenizer.decode(outputs[0][inputs.input_ids.shape[1]:], skip_special_tokens=False)
-print(response)
-
-m = re.search(r"<\|answer_start\|>(.*)", response, re.DOTALL)
-print("Answer:", m.group(1).strip() if m else "")  # -> Canada
-```
-
-For batched, GPU-accelerated inference with vLLM and a helper that parses **all five** response sections, see [`examples/quickstart_vllm.py`](examples/quickstart_vllm.py). The Transformers equivalent with section parsing is in [`examples/quickstart_transformers.py`](examples/quickstart_transformers.py).
-
-When serving via vLLM (≥0.19.1) or SGLang (≥0.5.11), the same `documents=` kwarg is reachable from an OpenAI client through `chat_template_kwargs`:
-
-```python
-client.chat.completions.create(
-    model=MODEL,
+client = OpenAI(base_url="http://localhost:8000/v1", api_key="local")
+response = client.chat.completions.create(
+    model="occ-ai/OCC-RAG-2B",
     messages=[{"role": "user", "content": question}],
-    extra_body={"chat_template_kwargs": {"documents": documents}},
+    extra_body={"documents": documents},
+    response_format={
+        "type": "json_schema",
+        "json_schema": {"name": "answer", "schema": Answer.model_json_schema()},
+    },
+    temperature=0.0,
+    max_tokens=8192,
 )
+choice = response.choices[0]
+if choice.finish_reason != "stop" or not choice.message.content:
+    raise ValueError("Incomplete answer")
+result = Answer.model_validate_json(choice.message.content)
+print(result.model_dump())
 ```
 
-> [!NOTE]
-> We recommend greedy decoding (`do_sample=False`, `temperature=0.0`), which is the training/evaluation default and is baked into each model's `generation_config.json`. Qwen3's default sampling parameters also work.
+</details>
 
-## Input / Output Format
+## Input and Output Format
 
 OCC-RAG uses a **structured prompt format with special tokens**. The question is wrapped in `<|query_start|> … <|query_end|>` and each source in `<|source_start|><|source_id|>N … <|source_end|>`.
 
-The response is split into five sections, each delimited by special tokens:
+The [OCC-RAG-2B quick start](#run-occ-rag-2b) shows how to read `status`, `sources`, `answer` and `full_answer` from the JSON response.
 
-| Section | Tokens | Content |
-|---|---|---|
-| Query analysis  | `<\|query_analysis_start\|> … <\|query_analysis_end\|>`   | Decomposes the question into what must be found. |
-| Source analysis | `<\|source_analysis_start\|> … <\|source_analysis_end\|>` | Assesses each source's relevance, citing by `<\|source_id\|>N`. |
-| Reasoning       | `<\|reasoning_start\|> … <\|reasoning_end\|>`             | Composes evidence across sources into a multi-hop chain. |
-| Status          | `<\|status_start\|> … <\|status_end\|>`                   | `ANSWERABLE` / `UNANSWERABLE` verdict. |
-| Answer          | `<\|answer_start\|> … <\|answer_end\|>`                   | The final answer span, or the refusal phrase. |
+## License
+
+The code in this repository uses the [MIT License](LICENSE). OCC-RAG-2B weights and GGUF files use the [Apache License 2.0](https://huggingface.co/occ-ai/OCC-RAG-2B/blob/main/LICENSE).
 
 ## Contact Us
 
@@ -158,7 +228,19 @@ Questions, feedback, or collaboration ideas — reach out at [a.v.galichin@gmail
 
 ## Citation
 
-If you find our work helpful, feel free to give us a cite.
+For OCC-RAG-2B, cite the model release.
+
+```bibtex
+@misc{occrag2b2026,
+  title  = {{OCC-RAG-2B}},
+  author = {{OCC AI}},
+  month  = nov,
+  year   = {2026},
+  url    = {https://huggingface.co/occ-ai/OCC-RAG-2B}
+}
+```
+
+For the first-generation models and their evaluation, cite the paper.
 
 ```bibtex
 @inproceedings{savkin-etal-2026-trust,

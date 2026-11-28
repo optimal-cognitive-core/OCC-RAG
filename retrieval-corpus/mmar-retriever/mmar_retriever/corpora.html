@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers from your documents with __MODEL_LABEL__ model</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172e30; background: #f4f6f4; }
+* { box-sizing: border-box; }
+body { max-width: 1160px; margin: 0 auto; padding: 40px 24px; }
+h1 { font-size: 32px; letter-spacing: -.8px; margin: 8px 0; }
+h2 { font-size: 19px; margin: 0 0 20px; }
+p { line-height: 1.6; }
+.eyebrow { text-transform: uppercase; font-size: 12px; letter-spacing: 2px; color: #537975; font-weight: 700; }
+.muted { color: #627371; }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; margin-top: 30px; align-items: start; }
+main { min-width: 0; }
+.panel { background: white; border: 1px solid #dce5df; border-radius: 14px; padding: 24px; }
+.panel + .panel { margin-top: 20px; }
+label { display: block; font-size: 14px; font-weight: 600; margin: 17px 0 7px; }
+input, select, textarea { width: 100%; font: inherit; border: 1px solid #bacbc6; border-radius: 7px; padding: 11px; background: white; color: inherit; }
+textarea { resize: vertical; min-height: 115px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #258474; outline-offset: 2px; }
+button { cursor: pointer; border: 0; border-radius: 7px; padding: 12px 17px; font: inherit; font-weight: 600; color: white; background: #176c5d; }
+button:disabled { opacity: .45; cursor: default; }
+.secondary { background: #e8f0eb; color: #235e50; }
+.error { color: #993625; white-space: pre-wrap; overflow-wrap: anywhere; }
+details { font-size: 14px; margin: 15px 0; }
+summary { cursor: pointer; }
+.actions { flex-wrap: wrap; display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+.actions label { margin-top: 12px; }
+.actions input { width: 85px; }
+.passage { white-space: pre-wrap; line-height: 1.7; overflow-wrap: anywhere; }
+#result-state { margin-top: 22px; line-height: 1.6; }
+#result-state.working::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 10px; border: 2px solid #bfd8ce; border-top-color: #176c5d; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.answer-card { margin-top: 18px; border-top: 4px solid #176c5d; }
+.answer-card.unanswerable { border-top-color: #a56817; }
+.answer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.badge { font-size: 12px; font-weight: 750; letter-spacing: .7px; border-radius: 30px; padding: 7px 12px; color: #176c5d; background: #e7f4eb; }
+.unanswerable .badge { color: #885312; background: #fff1d8; }
+.answer-card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #627371; margin: 24px 0 10px; }
+.full-answer summary { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #627371; font-weight: 600; }
+.full-answer .passage { margin-top: 12px; font-size: 16px; }
+.short-answer { font-size: 21px; line-height: 1.5; font-weight: 550; }
+.source { border: 1px solid #dce5df; border-radius: 9px; display: inline-block; color: #176c5d; font-size: 14px; margin: 4px 8px 4px 0; padding: 9px 12px; overflow-wrap: anywhere; }
+#suggested-question { margin-bottom: 10px; font-size: 14px; }
+.reasoning-live { margin-top: 22px; padding: 14px 16px; background: #ecefec; border-radius: 9px; color: #626c69; font-size: 14px; }
+.reasoning-live summary { font-weight: 600; }
+.reasoning-body { margin-top: 12px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.metrics { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #627371; margin-top: 14px; }
+.answer-divider { border: 0; border-top: 1px solid #e8eeea; margin: 25px 0; }
+@media (prefers-reduced-motion: reduce) { #result-state.working::before { animation: none; } }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } body { padding: 24px 16px; } }
+</style>
+</head>
+<body>
+<header><h1>Answers from your documents with __MODEL_LABEL__ model</h1></header>
+<div class="layout">
+<aside>
+<section class="panel">
+<h2>Index</h2>
+<label for="corpus">Select an index</label><select id="corpus"><option value="">No indexes available</option></select>
+</section>
+<p id="connection-error" class="error" role="alert"></p>
+</aside>
+<main>
+<section class="panel">
+<h2>Ask a question about your corpus</h2>
+<p id="search-hint" class="muted">Select an index to ask questions.</p>
+<form id="search-form">
+<label for="question">Your question</label>
+<select id="suggested-question" aria-label="Suggested questions"><option value="">Choose a suggested question or write your own</option></select>
+<textarea id="question" required placeholder="What would you like to find in your documents?"></textarea>
+<div class="actions"><div><label for="top-k">Passages</label><input id="top-k" type="number" min="1" max="20" value="5" required></div><button id="search-button" disabled type="submit">Get answer</button><button id="stop-button" class="secondary" type="button" hidden>Stop generation</button></div>
+</form>
+</section>
+<div id="result-state" class="muted" role="status"></div>
+<p id="stop-error" class="error" role="alert"></p>
+<details id="live-reasoning" class="reasoning-live" hidden>
+<summary id="reasoning-summary">Model reasoning</summary>
+<div id="reasoning-text" class="reasoning-body" tabindex="0" aria-label="Model reasoning text"></div>
+</details>
+<div id="live-metrics" class="metrics" hidden></div>
+<div id="results" aria-live="polite"></div>
+</main>
+</div>
+<script>
+const token = '__REQUEST_TOKEN__';
+const $ = id => document.getElementById(id);
+let corpora = [], selected = '', searching = false, refreshing = false;
+let initialized = false, stopping = false;
+let followingJob = '', discoveryRunning = false;
+try { selected = localStorage.getItem('selected-corpus') || ''; } catch (_) {}
+const current = () => corpora.find(c => c.id === selected);
+const suggestedQuestions = new Map([
+  ['mixed', [
+    "What are types of badminton games?",
+    "How many feathers does a badminton shuttlecock have?",
+    "What does term Dickensian mean?",
+    "Which novel made Dickens famous, and which character helped make it successful?",
+    "What is the difference between sleep deprivation and sleep restriction?",
+    "How long does transient insomnia last?",
+  ]],
+  ['literature', [
+    "Where was the author of the play about the Capulet and Montague families born?",
+    "What is the title of the tragedy by the author of Hamlet that is set in Verona?",
+    "Name one other work by the author of Romeo and Juliet.",
+    "Lady Montague, King Lear, and Ophelia are all Shakespearean characters. What are the titles of the corresponding works?",
+  ]],
+  ['sports', [
+    "Which is longer, the longest standard track running event or the international cross-country race for junior men?",
+    "Why can a cross-country team win even if none of its runners finishes first?",
+  ]],
+  ['medicine', [
+    "Which vitamin can become deficient because of autoimmune gastritis, and where is it normally absorbed?",
+    "What is the name of an inflammation of the lining of the organ that the Ancient Greeks named gaster?",
+  ]],
+]);
+function renderSuggestions() {
+  const select = $('suggested-question'), previous = select.value;
+  const questions = suggestedQuestions.get(current()?.name) || [];
+  if (select.options.length !== questions.length + 1 || questions.some((question, i) => select.options[i + 1]?.value !== question)) {
+    select.replaceChildren(new Option('Choose a suggested question or write your own', ''));
+    for (const question of questions) select.add(new Option(question, question));
+    select.value = [...select.options].some(option => option.value === previous) ? previous : '';
+  }
+  select.disabled = searching || select.options.length === 1;
+}
+function clearLive() {
+  $('live-reasoning').hidden = true; $('live-reasoning').open = false;
+  $('reasoning-text').textContent = ''; $('reasoning-text').scrollTop = 0;
+  $('reasoning-summary').textContent = 'Model reasoning';
+  $('live-metrics').hidden = true; $('live-metrics').replaceChildren();
+  $('result-state').hidden = false;
+}
+function showReasoning(text, generating) {
+  if (!text?.trim()) return;
+  const panel = $('live-reasoning'), body = $('reasoning-text');
+  const follow = body.scrollHeight - body.scrollTop - body.clientHeight < 32;
+  panel.hidden = false;
+  body.textContent = text;
+  $('reasoning-summary').textContent = generating ? 'Model reasoning · generating…' : 'Model reasoning';
+  if (panel.open && follow) body.scrollTop = body.scrollHeight;
+}
+$('live-reasoning').addEventListener('toggle', () => {
+  if ($('live-reasoning').open && searching) $('reasoning-text').scrollTop = $('reasoning-text').scrollHeight;
+});
+function stored(key, value) {
+  try {
+    if (value === undefined) return sessionStorage.getItem(key);
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch (_) {}
+  return null;
+}
+function saveDraft() {
+  if (selected) stored(`question:${selected}`, JSON.stringify({question:$('question').value, top_k:$('top-k').value}));
+}
+function restoreDraft() {
+  let draft;
+  try { draft = JSON.parse(stored(`question:${selected}`) || 'null'); } catch (_) {}
+  $('question').value = typeof draft?.question === 'string' ? draft.question : '';
+  const limit = Number(draft?.top_k);
+  $('top-k').value = Number.isInteger(limit) && limit >= 1 && limit <= 20 ? String(limit) : '5';
+}
+async function api(path, data) {
+  const options = data === undefined ? {headers:{'X-Corpus-Token':token}} : {method:'POST', headers:{'Content-Type':'application/json','X-Corpus-Token':token}, body:JSON.stringify(data)};
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) options.signal = AbortSignal.timeout(15000);
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || 'The request could not be completed');
+    error.status = response.status; error.jobId = result.job_id;
+    throw error;
+  }
+  return result;
+}
+function choose(id) {
+  if (searching) return;
+  saveDraft();
+  selected = id;
+  try { localStorage.setItem('selected-corpus', id); } catch (_) {}
+  $('results').replaceChildren(); $('result-state').textContent = ''; $('result-state').className = 'muted';
+  clearLive(); restoreDraft(); render();
+}
+function render() {
+  const select = $('corpus');
+  if (select.options.length !== Math.max(1, corpora.length) || corpora.some((c, i) => select.options[i]?.value !== c.id || select.options[i]?.textContent !== c.name)) {
+    select.replaceChildren();
+    if (!corpora.length) select.add(new Option('No indexes available', ''));
+    for (const c of corpora) select.add(new Option(c.name, c.id));
+  }
+  select.value = selected;
+  select.disabled = searching || !corpora.length;
+  const c = current();
+  $('search-button').disabled = !c?.searchable || searching || !initialized;
+  $('stop-button').hidden = !followingJob;
+  $('stop-button').disabled = stopping;
+  $('stop-button').textContent = stopping ? 'Stopping…' : 'Stop generation';
+  $('question').disabled = searching; $('top-k').disabled = searching;
+  renderSuggestions();
+  $('search-hint').hidden = Boolean(c?.searchable);
+  $('search-hint').textContent = 'No ready indexes in the indexes folder.';
+}
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const result = await api('/api/corpora'); corpora = result.corpora;
+    if (!searching && !corpora.some(c => c.id === selected)) {
+      const next = corpora[0]?.id || '';
+      if (initialized) choose(next);
+      else { selected = next; restoreDraft(); }
+    }
+    render(); $('connection-error').textContent = '';
+  } catch (e) { $('connection-error').textContent = `Cannot connect to the service: ${e.message}`; }
+  finally { refreshing = false; }
+}
+$('suggested-question').addEventListener('change', () => {
+  if ($('suggested-question').value) { $('question').value = $('suggested-question').value; saveDraft(); $('question').focus(); }
+});
+$('question').addEventListener('input', () => { $('suggested-question').value = ''; saveDraft(); });
+$('top-k').addEventListener('input', saveDraft);
+$('corpus')?.addEventListener('change', () => choose($('corpus').value));
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function fillMetrics(container, metrics) {
+  const count = element('span', '', `Answer tokens: ${metrics.answer_tokens}`);
+  count.title = 'All tokens generated by the model, including reasoning, response JSON and the end token. Input tokens are excluded.';
+  const speed = element('span', '', `${metrics.tokens_per_second.toFixed(1)} tokens/s`);
+  speed.title = 'All generated tokens (reasoning and response) divided by generation time. Model loading and retrieval are excluded.';
+  container.replaceChildren(count, speed);
+}
+function showAnswer(result) {
+  const unavailable = result.status === 'UNANSWERABLE';
+  const card = element('article', `panel answer-card${unavailable ? ' unanswerable' : ''}`);
+  const header = element('div', 'answer-header');
+  header.append(element('span', 'eyebrow', result.model_used ? 'OCC · Document answer' : 'Document search'), element('span', 'badge', result.status));
+  card.append(header);
+  if (!result.model_used) card.append(element('p', 'muted', 'No passages were retrieved. The model was not called.'));
+  card.append(element('h3', '', 'Answer'), element('div', 'short-answer passage', unavailable ? 'Not enough information' : (result.answer || 'The context does not provide an answer.')));
+  if (!unavailable && typeof result.full_answer === 'string' && result.full_answer.trim()) {
+    const fullAnswer = element('details', 'full-answer');
+    fullAnswer.append(element('summary', '', 'Full answer'), element('div', 'passage', result.full_answer));
+    card.append(fullAnswer);
+  }
+  if (result.metrics) {
+    const metrics = element('div', 'metrics'); fillMetrics(metrics, result.metrics); card.append(metrics);
+  }
+  const documents = [...new Set(result.documents || [])];
+  card.append(element('hr', 'answer-divider'), element('h3', '', `Sources · ${documents.length}`));
+  if (!documents.length) card.append(element('p', 'muted', 'No supporting sources cited.'));
+  for (const filename of documents) card.append(element('span', 'source', filename));
+  $('results').replaceChildren(card);
+}
+function showJob(state) {
+  const done = ['ready', 'error', 'cancelled'].includes(state.phase);
+  if (state.phase === 'cancelling') stopping = true;
+  if (done || state.phase === 'cancelling') $('stop-error').textContent = '';
+  render();
+  const reasoning = state.result?.reasoning || state.reasoning || '';
+  if (reasoning) showReasoning(reasoning, state.phase === 'reasoning');
+  if (state.metrics && state.phase !== 'ready') {
+    $('live-metrics').hidden = false; fillMetrics($('live-metrics'), state.metrics);
+  }
+  const elapsed = Math.max(0, Math.floor((Date.now() - state.started_at * 1000) / 1000));
+  $('result-state').hidden = false;
+  $('result-state').className = done ? 'muted' : 'muted working';
+  if (state.phase === 'ready') {
+    $('live-metrics').hidden = true;
+    showAnswer(state.result);
+    $('result-state').textContent = 'Answer complete.';
+  } else if (state.phase === 'cancelled') {
+    $('reasoning-summary').textContent = 'Model reasoning · stopped';
+    $('result-state').textContent = 'Generation stopped. You can edit your question and ask again.';
+  } else if (state.phase === 'error') {
+    $('reasoning-summary').textContent = 'Model reasoning · interrupted';
+    $('result-state').className = 'error'; $('result-state').textContent = state.error;
+  } else {
+    const messages = {searching:'Finding relevant passages…', loading:'Loading OCC… The first answer may take longer.', processing_context:'Processing context…', reasoning:'Reasoning…', generating:'Generating answer…', cancelling:'Stopping generation… Waiting for the current model operation to finish.'};
+    $('result-state').textContent = `${messages[state.phase] || 'Processing…'} · ${elapsed}s`;
+  }
+}
+async function followAnswer(jobId, initial) {
+  if (followingJob) return;
+  followingJob = jobId; searching = true; stopping = false;
+  $('stop-error').textContent = '';
+  stored('answer-job-id', jobId);
+  clearLive(); $('results').replaceChildren();
+  render();
+  let state = initial, adopted = false;
+  try {
+    while (true) {
+      if (!state) {
+        try { state = await api(`/api/answer?id=${encodeURIComponent(jobId)}`); }
+        catch (err) {
+          $('result-state').hidden = false;
+          if (err.status === 404 || err.status === 403) {
+            if (err.status === 404) stored('answer-job-id', null);
+            $('result-state').className = 'error'; $('result-state').textContent = err.message;
+            return;
+          }
+          $('result-state').className = 'muted working';
+          $('result-state').textContent = 'Connection interrupted. Reconnecting to the current answer…';
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          continue;
+        }
+      }
+      if (!adopted) {
+        saveDraft();
+        selected = state.corpus_id;
+        try { localStorage.setItem('selected-corpus', selected); } catch (_) {}
+        restoreDraft();
+        // A running job owns its question; a completed answer need not erase a new draft.
+        if (!['ready', 'error', 'cancelled'].includes(state.phase) || !$('question').value.trim()) {
+          $('question').value = state.question; $('top-k').value = String(state.top_k); saveDraft();
+        }
+        render(); adopted = true;
+      }
+      showJob(state);
+      if (['ready', 'error', 'cancelled'].includes(state.phase)) return;
+      state = null;
+      await new Promise(resolve => setTimeout(resolve, 350));
+    }
+  } finally { followingJob = ''; searching = false; stopping = false; render(); }
+}
+async function recoverAnswer() {
+  if (discoveryRunning || followingJob || searching) return;
+  discoveryRunning = true;
+  try {
+    const {job} = await api('/api/answer/active');
+    initialized = true;
+    const remembered = stored('answer-job-id');
+    if (job) await followAnswer(job.id, job);
+    else if (remembered) await followAnswer(remembered);
+  } catch (err) {
+    $('result-state').hidden = false;
+    $('result-state').className = 'error';
+    $('result-state').textContent = `Cannot restore the answer: ${err.message}. Retrying…`;
+  } finally { discoveryRunning = false; render(); }
+}
+$('stop-button').addEventListener('click', async () => {
+  if (!followingJob || stopping) return;
+  const id = followingJob;
+  stopping = true; $('stop-error').textContent = ''; render();
+  try {
+    await api('/api/answer/cancel', {id});
+  } catch (err) {
+    if (followingJob === id) {
+      stopping = false;
+      $('stop-error').textContent = `Could not confirm the stop request: ${err.message}. You can retry.`;
+    }
+  } finally { render(); }
+});
+$('search-form').addEventListener('submit', async e => {
+  e.preventDefault(); if (!current()?.searchable || searching || !initialized) return;
+  const id = selected, question = $('question').value.trim();
+  if (!question) return;
+  saveDraft();
+  searching = true; clearLive(); render(); $('results').replaceChildren();
+  $('stop-error').textContent = '';
+  $('result-state').className = 'muted working';
+  $('result-state').textContent = 'Finding relevant passages…';
+  try {
+    let job;
+    try { job = await api('/api/answer', {id, question, top_k:Number($('top-k').value)}); }
+    catch (err) {
+      if (err.status === 409 && err.jobId) job = {id:err.jobId};
+      else if (!err.status || err.status >= 500) {
+        // The server may have accepted the POST even when its response was lost.
+        initialized = false;
+        const active = await api('/api/answer/active');
+        initialized = true;
+        if (!active.job) throw err;
+        job = active.job;
+      } else throw err;
+    }
+    await followAnswer(job.id);
+  } catch (err) {
+    $('result-state').hidden = false; $('result-state').textContent = err.message; $('result-state').className = 'error';
+  } finally {
+    $('result-state').classList.remove('working');
+    searching = false; render();
+  }
+});
+restoreDraft();
+async function initialize() {
+  await refresh();
+  await recoverAnswer();
+}
+initialize();
+setInterval(() => { refresh(); if (!initialized) recoverAnswer(); }, 2000);
+</script>
+</body>
+</html>

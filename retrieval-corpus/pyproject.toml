@@ -1,0 +1,52 @@
+[project]
+name = "mmar-retriever"
+version = "0.1.0"
+description = "Simple BM25 retrieval with RapidOCR, MMAR Chunker, and mmar-indexer"
+requires-python = ">=3.12"
+dependencies = [
+    "mmar-chunker==1.0.0",
+    "mmar-indexer==0.2.0",
+    "numpy>=1.26",
+    "pillow>=10.4",
+    "onnxruntime>=1.17",
+    "rapidocr>=3.10",
+    "huggingface_hub>=2.4.0",
+    "gdown>=6.3,<7",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.14,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "mmar-retriever"
+
+[dependency-groups]
+dev = [
+    "black>=26.10.1",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=8.2",
+    "ruff>=0.17.6",
+]
+
+[tool.black]
+target-version = ["py312"]
+
+[tool.ruff]
+target-version = "py312"
+src = ["mmar-retriever", "scripts"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "mmar-retriever"
+files = ["mmar-retriever/mmar_retriever", "mmar-retriever/tests", "scripts/*.py"]
+
+# MMAR packages ship annotated source without a py.typed marker.
+[[tool.mypy.overrides]]
+module = ["mmar_indexer", "mmar_indexer.*", "mmar_chunker", "mmar_chunker.*"]
+follow_untyped_imports = true
