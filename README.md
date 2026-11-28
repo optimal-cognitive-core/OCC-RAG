@@ -228,18 +228,6 @@ Questions, feedback, or collaboration ideas — reach out at [a.v.galichin@gmail
 
 ## Citation
 
-For OCC-RAG-2B, cite the model release.
-
-```bibtex
-@misc{occrag2b2026,
-  title  = {{OCC-RAG-2B}},
-  author = {{OCC AI}},
-  month  = nov,
-  year   = {2026},
-  url    = {https://huggingface.co/occ-ai/OCC-RAG-2B}
-}
-```
-
 For the first-generation models and their evaluation, cite the paper.
 
 ```bibtex
